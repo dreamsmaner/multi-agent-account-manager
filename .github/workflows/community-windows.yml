@@ -1,0 +1,87 @@
+name: Build community Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: community-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Windows x64 NSIS
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      DIEHAO_SERVER_URL: ""
+      DIEHAO_PRO_PUBLIC_KEY_B64: ""
+      MAAM_RELAY_URL: ""
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri -> target
+          key: community-windows-v0.9.12.1
+
+      - name: Show toolchain versions
+        shell: pwsh
+        run: |
+          node --version
+          npm --version
+          rustc --version
+          cargo --version
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Fetch and verify sing-box
+        run: node scripts/fetch-sing-box.mjs --targets x86_64-pc-windows-msvc
+
+      - name: Build NSIS installer
+        run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.desktop.conf.json --ci
+
+      - name: Prepare artifact
+        shell: pwsh
+        run: |
+          $bundleDir = "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis"
+          $installers = @(Get-ChildItem -Path $bundleDir -Filter "*-setup.exe")
+          if ($installers.Count -ne 1) {
+            throw "Expected exactly one NSIS installer, found $($installers.Count)"
+          }
+          New-Item -ItemType Directory -Force -Path release-out | Out-Null
+          $destName = "diehao-community-v0.9.12.1-windows-x64-setup.exe"
+          Copy-Item -LiteralPath $installers[0].FullName -Destination "release-out/$destName"
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-out/$destName").Hash.ToLowerInvariant()
+          [System.IO.File]::WriteAllText((Join-Path (Resolve-Path release-out) "$destName.sha256"), "$hash  $destName`n", [System.Text.Encoding]::ASCII)
+          Get-ChildItem release-out | Format-Table Name, Length
+          Get-Content "release-out/$destName.sha256"
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diehao-community-v0.9.12.1-windows-x64
+          path: |
+            release-out/diehao-community-v0.9.12.1-windows-x64-setup.exe
+            release-out/diehao-community-v0.9.12.1-windows-x64-setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 14
