@@ -41,7 +41,7 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri -> target
-          key: community-windows-v0.9.12.1
+          key: community-windows-v0.9.15.1
 
       - name: Show toolchain versions
         shell: pwsh
@@ -69,7 +69,7 @@ jobs:
             throw "Expected exactly one NSIS installer, found $($installers.Count)"
           }
           New-Item -ItemType Directory -Force -Path release-out | Out-Null
-          $destName = "diehao-community-v0.9.12.1-windows-x64-setup.exe"
+          $destName = "diehao-community-v0.9.15.1-windows-x64-setup.exe"
           Copy-Item -LiteralPath $installers[0].FullName -Destination "release-out/$destName"
           $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "release-out/$destName").Hash.ToLowerInvariant()
           [System.IO.File]::WriteAllText((Join-Path (Resolve-Path release-out) "$destName.sha256"), "$hash  $destName`n", [System.Text.Encoding]::ASCII)
@@ -79,9 +79,9 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: diehao-community-v0.9.12.1-windows-x64
+          name: diehao-community-v0.9.15.1-windows-x64
           path: |
-            release-out/diehao-community-v0.9.12.1-windows-x64-setup.exe
-            release-out/diehao-community-v0.9.12.1-windows-x64-setup.exe.sha256
+            release-out/diehao-community-v0.9.15.1-windows-x64-setup.exe
+            release-out/diehao-community-v0.9.15.1-windows-x64-setup.exe.sha256
           if-no-files-found: error
           retention-days: 14
