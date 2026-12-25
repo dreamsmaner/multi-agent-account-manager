@@ -1,6 +1,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
+import { createHash } from "node:crypto";
 
 const SING_BOX_VERSION = "1.12.24";
 const TARGET_ASSETS = {
@@ -21,6 +22,7 @@ const TARGET_ASSETS = {
     binName: "sing-box.exe",
     outName: "sing-box-x86_64-pc-windows-msvc.exe",
     isZip: true,
+    sha256: "41b9cc397ca6a0b364b3ac7abb6ce4fcc2fd925fde11b99e68441176a7014d0a",
   },
 };
 
@@ -50,6 +52,9 @@ async function fetchBinaryForTarget(target, binDir) {
   if (!spec) {
     throw new Error(`Unsupported sing-box target triple: ${target}`);
   }
+  if (!spec.sha256) {
+    throw new Error(`No pinned SHA-256 for sing-box target ${target}; refusing unverified download`);
+  }
   const destPath = join(binDir, spec.outName);
   const stampPath = join(binDir, `.sing-box-version-${target}`);
   const stampedVersion = existsSync(stampPath) ? readFileSync(stampPath, "utf8").trim() : "";
@@ -69,6 +74,11 @@ async function fetchBinaryForTarget(target, binDir) {
     throw new Error(`Failed to download ${url}: HTTP ${resp.status}`);
   }
   const bytes = Buffer.from(await resp.arrayBuffer());
+  const actualSha256 = createHash("sha256").update(bytes).digest("hex");
+  if (actualSha256 !== spec.sha256) {
+    throw new Error(`sing-box SHA-256 mismatch for ${spec.archive}: expected ${spec.sha256}, got ${actualSha256}`);
+  }
+  console.log(`[sing-box] SHA-256 verified: ${actualSha256}`);
   const tmpDir = join(binDir, `.tmp-${target}`);
   rmSync(tmpDir, { recursive: true, force: true });
   mkdirSync(tmpDir, { recursive: true });

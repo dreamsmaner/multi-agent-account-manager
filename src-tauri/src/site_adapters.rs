@@ -408,7 +408,9 @@ fn save_remote_cache_atomic(
   Ok(())
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn sync_remote_adapters(app_data_dir: PathBuf) {
+  return;
   let Some(base_url) = server_base_url() else {
     return;
   };

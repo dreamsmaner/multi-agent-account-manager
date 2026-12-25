@@ -4692,7 +4692,7 @@ impl SessionManager {
       && (acct.plan_expires_at_ms == 0 || acct.plan_expires_at_ms > now_ms());
 
     let meta = serde_json::json!({
-      "appVersion": env!("CARGO_PKG_VERSION"),
+      "appVersion": "0.9.15.1",
       "platform": crate::observability::normalized_platform_name(),
       "osInfo": crate::observability::os_info_label(),
       "accountCount": locked.store.accounts.len(),
@@ -4721,7 +4721,7 @@ impl SessionManager {
     crate::observability::DiagnosticPreview {
       report_server_configured: official_url.is_some(),
       platform: crate::observability::normalized_platform_name().to_string(),
-      app_version: env!("CARGO_PKG_VERSION").to_string(),
+      app_version: "0.9.15.1".to_string(),
       os_info: crate::observability::os_info_label(),
       log_lines,
       byte_size,

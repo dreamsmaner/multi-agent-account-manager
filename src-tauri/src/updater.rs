@@ -554,7 +554,33 @@ fn manifest_to_update_result(
   })
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, String> {
+  // Community build: never check the upstream author's release channel.
+  return Ok(UpdateCheckResult {
+    current_version: "0.9.15.1".to_string(),
+    latest_version: "0.9.15.1".to_string(),
+    has_update: false,
+    release_notes: "社区版已关闭应用内更新检查，请从本 Fork 的 Releases 手动获取新版。".to_string(),
+    pub_date: None,
+    download_url: None,
+    sha256: None,
+    filename: None,
+    size: None,
+    release_page_url: "https://github.com/dreamsmaner/multi-agent-account-manager/releases".to_string(),
+    min_supported_version: None,
+    min_version_enforce_at_ms: None,
+    min_version_notice: None,
+    force_update_required: false,
+    grace_update_required: false,
+    hot_update_available: false,
+    hot_update_version: None,
+    hot_update_notes: None,
+    hot_update_changed_files: 0,
+    hot_update_total_files: 0,
+    hot_update_changed_bytes: 0,
+    active_hot_version: None,
+  });
   let current_version = app.package_info().version.to_string();
   let platform_key = crate::platform::current_platform_name();
   let user_agent = format!("multi-agent-account-manager/{current_version}");
@@ -1079,10 +1105,12 @@ async fn install_windows_update(
   })
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn download_and_install_update(
   app: &AppHandle,
   req: InstallUpdateRequest,
 ) -> Result<InstallUpdateOutcome, String> {
+  return Err("社区版已关闭应用内更新安装".to_string());
   let validated_url = validate_download_url(&req.download_url)?;
   let _guard = UpdateLockGuard::try_acquire()?;
   let current_version = app.package_info().version.to_string();
@@ -1235,19 +1263,19 @@ struct RemoteCommunityConfig {
 
 fn fallback_community_qr() -> CommunityQrInfo {
   CommunityQrInfo {
-    title: "加入「叠号」AI交流群".to_string(),
-    subtitle: "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法".to_string(),
+    title: "叠号社区版".to_string(),
+    subtitle: "本 Fork 不提供上游交流群入口".to_string(),
     qr_data_url: None,
     wechat_qr_data_url: None,
     qr2_data_url: None,
     wechat_qr2_data_url: None,
-    wechat_id: "550964438".to_string(),
-    qq_group2: "1138663613".to_string(),
-    telegram_url: COMMUNITY_TELEGRAM_URL.to_string(),
-    group_tip: "1/2群已满：QQ 可加 3群 1138663613，微信可扫码加入 4群 / 添加作者 QQ 550964438 或个人微信。".to_string(),
-    github_url: COMMUNITY_DISCUSSIONS_URL.to_string(),
+    wechat_id: String::new(),
+    qq_group2: String::new(),
+    telegram_url: String::new(),
+    group_tip: String::new(),
+    github_url: "https://github.com/dreamsmaner/multi-agent-account-manager".to_string(),
     updated_at: None,
-    source: "fallback".to_string(),
+    source: "community".to_string(),
   }
 }
 
@@ -1378,7 +1406,9 @@ async fn load_remote_community_qr() -> Result<CommunityQrInfo, String> {
   Ok(info)
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn fetch_community_qr(force: bool) -> Result<CommunityQrInfo, String> {
+  return Ok(fallback_community_qr());
   let cache_lock = COMMUNITY_QR_CACHE
     .get_or_init(|| async { tokio::sync::Mutex::new(None) })
     .await;
@@ -1721,7 +1751,9 @@ fn special_thanks_has_entries(info: &SpecialThanksInfo) -> bool {
     || !info.binance.is_empty()
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn fetch_special_thanks(force: bool) -> Result<SpecialThanksInfo, String> {
+  return Ok(fallback_special_thanks());
   let cache_lock = SPECIAL_THANKS_CACHE
     .get_or_init(|| async { tokio::sync::Mutex::new(None) })
     .await;

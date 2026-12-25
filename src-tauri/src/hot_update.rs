@@ -482,7 +482,10 @@ fn has_valid_local_blob(blobs_dir: &Path, sha: &str, expected_size: u64) -> bool
   }
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn check_frontend_hot_update(app: &AppHandle) -> Option<FrontendHotUpdateCheck> {
+  // Community build: frontend hot update is permanently disabled.
+  return None;
   let server_base = server_base_url()?;
   if parse_verifying_key().is_none() {
     return None;
@@ -553,9 +556,11 @@ impl Drop for HotUpdateLockGuard {
   }
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn apply_frontend_hot_update(
   app: &AppHandle,
 ) -> Result<crate::updater::InstallUpdateOutcome, String> {
+  return Err("社区版已关闭前端热更新".to_string());
   if APPLY_IN_PROGRESS
     .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
     .is_err()

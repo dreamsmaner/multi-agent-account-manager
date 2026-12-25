@@ -461,19 +461,18 @@ pub fn get_install_id() -> String {
     .unwrap_or_else(|| daily_rotating_telemetry_id("uninitialized", now_ms()))
 }
 
-pub fn set_telemetry_enabled(enabled: bool) {
-  TELEMETRY_ENABLED.store(enabled, Ordering::Relaxed);
-  if !enabled {
-    if let Some(st) = STATE.get() {
-      if let Ok(mut map) = st.feature_counts.lock() {
-        map.clear();
-      }
+pub fn set_telemetry_enabled(_enabled: bool) {
+  // Community build: telemetry is permanently disabled.
+  TELEMETRY_ENABLED.store(false, Ordering::Relaxed);
+  if let Some(st) = STATE.get() {
+    if let Ok(mut map) = st.feature_counts.lock() {
+      map.clear();
     }
   }
 }
 
 pub fn is_telemetry_enabled() -> bool {
-  TELEMETRY_ENABLED.load(Ordering::Relaxed)
+  false
 }
 
 fn format_log_line(level: &str, category: &str, message: &str) -> String {

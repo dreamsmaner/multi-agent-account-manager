@@ -779,11 +779,13 @@ fn sanitize_sponsors(val: &Value, version: i64, updated_at_ms: i64) -> SponsorsP
   }
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn fetch_sponsors(
   fallback_url: Option<&str>,
   token: Option<&str>,
   force: bool,
 ) -> SponsorsPayload {
+  return SponsorsPayload::disabled();
   let Some((base_url, is_official)) = resolve_welfare_base_url(fallback_url) else {
     return SponsorsPayload::disabled();
   };
@@ -1031,11 +1033,13 @@ struct AnnouncementsCacheEntry {
 
 static ANNOUNCEMENTS_CACHE: OnceCell<Mutex<Option<AnnouncementsCacheEntry>>> = OnceCell::const_new();
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn fetch_announcements(
   fallback_url: Option<&str>,
   client_version: &str,
   force: bool,
 ) -> AnnouncementsPayload {
+  return AnnouncementsPayload::empty();
   let Some((base_url, _)) = resolve_welfare_base_url(fallback_url) else {
     return AnnouncementsPayload::empty();
   };
@@ -1104,11 +1108,13 @@ pub async fn invalidate_all_welfare_caches() {
   invalidate_announcements_cache().await;
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn fetch_current_lottery(
   fallback_url: Option<&str>,
   token: Option<&str>,
   force: bool,
 ) -> LotteryCurrentPayload {
+  return LotteryCurrentPayload::empty();
   let Some((base_url, _)) = resolve_welfare_base_url(fallback_url) else {
     return LotteryCurrentPayload::empty();
   };
@@ -1240,10 +1246,12 @@ pub async fn fetch_current_lottery(
   payload
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn fetch_my_wins(
   fallback_url: Option<&str>,
   token: Option<&str>,
 ) -> MyWinsPayload {
+  return MyWinsPayload::empty();
   let Some((base_url, _)) = resolve_welfare_base_url(fallback_url) else {
     return MyWinsPayload::empty();
   };
@@ -1291,11 +1299,13 @@ pub async fn fetch_my_wins(
   }
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn claim_lottery_win(
   base_url: &str,
   token: &str,
   win_id: &str,
 ) -> Result<LotteryWinItem, String> {
+  return Err("社区版已关闭福利活动".to_string());
   let clean_base = is_allowed_server_base(base_url)
     .ok_or_else(|| "服务端地址无效".to_string())?;
   let clean_id = win_id.trim();
@@ -1351,11 +1361,13 @@ fn extract_api_error(status: reqwest::StatusCode, body: &str) -> String {
   format!("请求失败 ({})", status.as_u16())
 }
 
+#[allow(unreachable_code, unused_variables)]
 pub async fn join_lottery(
   base_url: &str,
   token: &str,
   round_id: Option<String>,
 ) -> Result<LotteryJoinResult, String> {
+  return Err("社区版已关闭福利活动".to_string());
   let clean_base = is_allowed_server_base(base_url)
     .ok_or_else(|| "服务端地址无效".to_string())?;
   let client = shared_http_client()?;
